@@ -1,0 +1,13 @@
+- name: Ping EC2 hosts
+  hosts: ec2
+  gather_facts: true
+  tasks:
+    - name: Test Ansible connectivity
+      ansible.builtin.ping:
+    - name: Complex test
+      ansible.builtin.debug:
+        msg: success
+    - name: Pause Test
+      ansible.builtin.pause:
+        seconds: 5
+        prompt: "Hi"

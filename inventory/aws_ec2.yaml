@@ -1,0 +1,29 @@
+---
+plugin: amazon.aws.aws_ec2
+aws_access_key: AKIA3L6O7WXTQYTWONA4
+aws_secret_key: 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
+regions:
+  - us-east-2
+# only include running instances tagged Ansible=true
+# filters:
+  # instance-state-name: running
+#  tag:Ansible: "true"
+
+# choose reachable hostname
+hostnames:
+   # - public-ip-address
+   - 18.220.129.112
+# strict: False
+  # - 18.220.129.112
+  # - 172.31.44.166
+  # - public-ip-address
+   # - private-ip-address
+
+# compose:
+#   ansible_host: public_ip_address
+  # would i need to add my own ip what if i am on a public network like th
+
+
+# make a simplens group called ec2
+groups:
+  ec2: instance_id is defined
