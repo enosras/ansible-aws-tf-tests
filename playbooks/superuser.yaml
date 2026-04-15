@@ -1,0 +1,30 @@
+---
+- name: IAM ROLES AND PRIVILEGES
+  hosts: ec2
+  # connection: local
+  gather_facts: false
+  # module_defaults:
+  #  group/amazon.aws.aws:
+  #    region: "us-east-2"
+  tasks:
+    - name: Create IAM Role with Power User and IAM management privileges
+      amazon.aws.iam_role:
+        name: "AnsiblePowerUserRole"
+        state: present
+        assume_role_policy_document: |
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "principal": {"AWS": "arn:aws:iam::{{781581268455}}:root"},
+                 # "Principal": { "Service": "ec2.amazonaws.com" },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          }
+        managed_policies:
+          - arn:aws:iam::aws:policy/PowerUserAccess
+          - arn:aws:iam::aws:policy/IAMFullAccess
+        description: "Role for creating users/groups and managing AWS resources"
+      delegate_to: localhost

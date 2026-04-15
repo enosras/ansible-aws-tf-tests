@@ -1,0 +1,14 @@
+---
+- name: Verify Collection Access
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Use community.general to get a random string
+      set_fact:
+        randstr: "{{lookup('community.general.random_string', length=12)}}"
+        #community.general.random_string:
+        # #  length: 12
+        # #register: test_result
+    - name: Show the result
+      debug:
+        msg: "Success! The collection generated this: {{ randstr }}"

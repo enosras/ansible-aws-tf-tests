@@ -1,0 +1,35 @@
+---
+- name: IAM resources
+  hosts: ec2
+  # connection: local
+  gather_facts: false
+  module_defaults:
+    group/amazon.aws.aws:
+      region: "us-east-2"
+  tasks:
+    - name: Power User Creation
+      amazon.aws.iam_role:
+    - name: Create Role
+      amazon.aws.iam_role:
+        name: "AnsibleDynamicResourceRole"
+        tags: {"Env": "Dev"}
+        state: present
+        # Define who can use this role (Trust Policy)
+        assume_role_policy_document: |
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Principal": { "Service": "ec2.amazonaws.com" },
+                "Action": "sts:AssumeRole"
+              }
+            ]
+          }
+        # Grant privileges using a standard AWS Managed Policy
+        managed_policies:
+          - arn:aws:iam::aws:policy/PowerUserAccess
+        # Automatically create an Instance Profile so EC2 can use it
+        create_instance_profile: true
+      delegate_to: localhost
+      delegate_facts: true

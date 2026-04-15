@@ -1,6 +1,6 @@
-- name: Ping EC2 hosts
+- name: Simple Dynamic EC2 Play
   hosts: ec2
-  gather_facts: true
+  gather_facts: false
   tasks:
     - name: Test Ansible connectivity
       ansible.builtin.ping:
@@ -11,3 +11,25 @@
       ansible.builtin.pause:
         seconds: 5
         prompt: "Hi"
+    - name: File and Directory Operations
+      ansible.builtin.file:
+        path: /home/ec2-user
+        state: directory
+        mode: "0755"
+    - name: Touch file
+      ansible.builtin.file:
+        path: /home/ec2-user/test.txt 
+        state: touch
+        mode: "0755"
+    - name: Find Operations
+      ansible.builtin.find:
+        path: /home/ec2-user
+        patterns: "test.txt"
+    - name: run cmds
+      ansible.builtin.command: ls
+      args:
+        chdir: /home/ec2-user
+    - name: shell cmds
+      ansible.builtin.shell:
+        cmd: ls -la
+        chdir: /home/ec2-user
