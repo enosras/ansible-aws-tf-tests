@@ -3,9 +3,9 @@
   hosts: ec2
   # connection: local
   gather_facts: false
-  # module_defaults:
-  #  group/amazon.aws.aws:
-  #    region: "us-east-2"
+  module_defaults:
+    group/amazon.aws.aws:
+      region: "us-east-2"
   tasks:
     - name: Create IAM Role with Power User and IAM management privileges
       amazon.aws.iam_role:
@@ -17,8 +17,7 @@
             "Statement": [
               {
                 "Effect": "Allow",
-                "principal": {"AWS": "arn:aws:iam::{{781581268455}}:root"},
-                 # "Principal": { "Service": "ec2.amazonaws.com" },
+                "Principal": { "AWS": "arn:aws:iam::{{781581268455}}:root" }, 
                 "Action": "sts:AssumeRole"
               }
             ]

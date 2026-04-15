@@ -1,4 +1,5 @@
 
+---
 - name: Use IAM Role to manage users and groups
   hosts: localhost
   tasks:
@@ -13,16 +14,72 @@
         managed_policies:
           - arn:aws:iam::aws:policy/PowerUserAccess
         state: present
-        # Use credentials from the assumed role
         aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
         aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
-        security_token: "{{ assumed_role_creds.sts_creds.session_token }}"
-    - name: Create user and assign to the new group
-      amazon.aws.iam_user:
-        name: "power_user_02"
-        groups:
-          - "PowerUserOnlyGroup"
+        aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
+    - name: Allow users in PowerUserOnlyGroup to change their own password
+      amazon.aws.iam_password_policy:
+        min_pw_length: 8
+        require_symbols: true 
+        require_numbers: true
+        require_uppercase: true
+        require_lowercase: true
+        allow_pw_change: true  # Allows users to change their own password
         state: present
         aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
         aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
-        security_token: "{{ assumed_role_creds.sts_creds.session_token }}"
+        aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
+
+        
+        # group: "PowerUserOnlyGroup"
+        # policy_name: "AllowSelfPasswordChange"
+        # state: present
+        # aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
+        # aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
+        # aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
+        # policy_json: |
+        #  {
+        #    "Version": "2012-10-17",
+        #    "Statement": [
+        #      {
+        #        "Effect": "Allow",
+        #        "Action": [
+        #          "iam:ChangePassword",
+        #          "iam:GetAccountPasswordPolicy"
+        #         ],
+        #        "Resource": "*" }]
+        #  }
+    - name: Create user
+      amazon.aws.iam_user:
+        password: "TemporaryPassword123!" # Change this!
+        name: "power_user_02"
+        state: present
+        aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
+        aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
+        aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
+    - name: Assign user to the PowerUserOnlyGroup
+      amazon.aws.iam_group:
+        name: "PowerUserOnlyGroup"
+        users:
+          - "power_user_02"
+        state: present
+        aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
+        aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
+        aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
+    - name: Verify user existence
+      amazon.aws.iam_user_info:
+        name: "power_user_02"
+      register: user_check
+    - name: Print user details
+      debug:
+        msg: "User {{ user_check.iam_users[0].user_name }} exists with ARN {{ user_check.iam_users[0].arn }}"
+      when: user_check.iam_users | length > 0
+    - name: Create login profile for the user
+      amazon.aws.iam_user:
+        name: "power_user_02"
+        password: "TemporaryPassword12!" # Change this!
+        password_reset_required: true
+        state: present
+        aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
+        aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
+        aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
