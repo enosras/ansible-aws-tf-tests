@@ -1,0 +1,31 @@
+---
+- name: Create Standard RDS Postgres Instance
+  hosts: localhost
+  vars:
+    db_id: "std-pg-instance"
+    db_user: "postgres_admin"
+    db_pass: "YourSecurePassword123"
+    sub_name: "test1-subnet"
+    my_subnets:
+      - "subnet-0c4be302875b6019e"
+      - "subnet-0694865a7d4719d53"
+  tasks:
+    - name: DB Subnet Group
+      amazon.aws.rds_subnet_group:
+        name: "{{ sub_name }}"
+        description: "practice for advanced ansible"
+        subnets: "{{ my_subnets }}"
+        state: present
+    - name: Provision Standard Instance
+      amazon.aws.rds_instance:
+        db_instance_identifier: "{{ db_id }}"
+        engine: postgres
+        engine_version: "15"
+        db_instance_class: db.t3.micro        # Free Tier eligible
+        master_username: "{{ db_user }}"
+        master_user_password: "{{ db_pass }}"
+        allocated_storage: 20
+        db_subnet_group_name: "{{ sub_name }}"
+        wait: true
+        state: present
+      no_log: true

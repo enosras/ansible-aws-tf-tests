@@ -29,8 +29,6 @@
         aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
         aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
         aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
-
-        
         # group: "PowerUserOnlyGroup"
         # policy_name: "AllowSelfPasswordChange"
         # state: present
@@ -52,7 +50,7 @@
     - name: Create user
       amazon.aws.iam_user:
         password: "TemporaryPassword123!" # Change this!
-        name: "power_user_02"
+        name: "power_user_03"
         state: present
         aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
         aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
@@ -61,14 +59,14 @@
       amazon.aws.iam_group:
         name: "PowerUserOnlyGroup"
         users:
-          - "power_user_02"
+          - "power_user_03"
         state: present
         aws_access_key: "{{ assumed_role_creds.sts_creds.access_key }}"
         aws_secret_key: "{{ assumed_role_creds.sts_creds.secret_key }}"
         aws_session_token: "{{ assumed_role_creds.sts_creds.session_token }}"
     - name: Verify user existence
       amazon.aws.iam_user_info:
-        name: "power_user_02"
+        name: "power_user_03"
       register: user_check
     - name: Print user details
       debug:
@@ -76,7 +74,7 @@
       when: user_check.iam_users | length > 0
     - name: Create login profile for the user
       amazon.aws.iam_user:
-        name: "power_user_02"
+        name: "power_user_03"
         password: "TemporaryPassword12!" # Change this!
         password_reset_required: true
         state: present

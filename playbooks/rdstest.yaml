@@ -1,0 +1,40 @@
+---
+- name: Create Aurora DB Cluster (Free Tier)
+  hosts: localhost
+  vars:
+    cluster_id: "aurora-pg-cluster"
+    db_user: "postgres_admin"
+    db_pass: "YourSecurePassword123" 
+  tasks:
+    - name: Create Aurora DB Cluster using Express Configuration
+      ansible.builtin.command: >
+        aws rds create-db-cluster
+        --db-cluster-identifier {{ cluster_id }}
+        --engine aurora-postgresql
+        --with-express-configuration
+      register: cluster_out
+      failed_when:
+        - cluster_out.rc != 0
+        - "'DBClusterAlreadyExists' not in cluster_out.stderr"
+#- name: Provision Aurora Postgres Cluster
+#  hosts: localhost
+#  vars:
+#    cluster_id: "aurora-pg-cluster"
+#    db_user: "postgres_admin"
+#    db_pass: "YourSecurePassword123"
+#  tasks:
+#    - name: Create Aurora DB Cluster
+#      amazon.aws.rds_cluster:
+#        cluster_id: "{{ cluster_id }}"
+#        engine: aurora-postgresql
+#        engine_version: "15.4"
+#        master_username: "{{ db_user }}"
+#        master_user_password: "{{ db_pass }}"
+#        state: present
+#    - name: Create Instance within the Cluster
+#      amazon.aws.rds_instance:
+#        cluster_id: "{{ cluster_id }}"
+#        db_instance_identifier: "{{ cluster_id }}-instance-1"
+#        db_instance_class: db.t3.medium
+#        engine: aurora-postgresql
+#        state: present

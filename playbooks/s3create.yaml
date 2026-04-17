@@ -1,0 +1,16 @@
+---
+- name: AWS S3 Bucket Creation
+  hosts: localhost
+  # connection: local
+  tasks:
+    - name: Create a new S3 bucket
+      amazon.aws.s3_bucket:
+        name: awstest2-ansible-s3
+        state: present
+        region: us-east-2
+        versioning: true
+        public_access:
+          block_public_acls: true
+          ignore_public_acls: true
+          block_public_policy: true
+          restrict_public_buckets: true

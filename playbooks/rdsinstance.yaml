@@ -1,0 +1,29 @@
+---
+- name: Add Instance to Aurora Cluster
+  hosts: localhost
+  vars:
+    cluster_id: "aurora-pg-cluster"
+  tasks:
+    - name: Add Instance to Aurora Cluster (CLI Workaround)
+      ansible.builtin.command: >
+        aws rds create-db-instance 
+        --db-instance-identifier aurora-pg-cluster-instance-1
+        --db-cluster-identifier aurora-pg-cluster
+        --engine aurora-postgresql
+        --db-instance-class db.t3.medium
+      register: instance_out
+      failed_when:
+        - instance_out.rc != 0
+        - "'DBInstanceAlreadyExists' not in instance_out.stderr"
+# - name: Add Instance to Aurora Cluster
+#  hosts: localhost
+#  vars:
+#    cluster_id: "aurora-pg-cluster"
+#  tasks:
+#    - name: Create Aurora DB Instance
+#      amazon.aws.rds_instance:
+#        db_instance_identifier: "{{ cluster_id }}-instance-1"
+#        db_instance_class: db.t3.medium
+#        cluster_id: "{{ cluster_id }}"      # Attaches to your existing cluster
+#        engine: aurora-postgresql
+#        state: present
