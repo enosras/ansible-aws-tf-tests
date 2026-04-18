@@ -1,0 +1,33 @@
+
+---
+- name: Cleanup RDS Resources
+  hosts: localhost
+  gather_facts: false
+  vars:
+    std_db_id: "std-pg-instance"
+    aurora_cluster_id: "aurora-pg-cluster"
+    aurora_instance_id: "aurora-pg-cluster-instance-1"
+    subnet_group: "test1-subnet"
+  tasks:
+    - name: Delete Standard RDS Instance
+      amazon.aws.rds_instance:
+        db_instance_identifier: "{{ std_db_id }}"
+        state: absent
+        skip_final_snapshot: true
+        wait: true
+    - name: Delete Aurora DB Instance
+      amazon.aws.rds_instance:
+        db_instance_identifier: "{{ aurora_instance_id }}"
+        state: absent
+        skip_final_snapshot: true
+        wait: true
+    - name: Delete Aurora DB Cluster
+      amazon.aws.rds_cluster:
+        cluster_id: "{{ aurora_cluster_id }}"
+        state: absent
+        skip_final_snapshot: true
+        wait: true
+    - name: Delete DB Subnet Group
+      amazon.aws.rds_subnet_group:
+        name: "{{ subnet_group }}"
+        state: absent
