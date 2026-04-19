@@ -1,0 +1,38 @@
+
+---
+- name: Provision an EC2 Instance
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    instance_type: "c7i-flex.large"
+    ami_id: "ami-0a1b6a02658659c2a"
+    key_name: "ansible1"
+    region: "us-east-2"
+  tasks:
+    - name: Create a security group
+      amazon.aws.ec2_group:
+        name: ansible-sg
+        description: Security group for Ansible managed EC2
+        region: "{{ region }}"
+        rules:
+          - proto: tcp
+            from_port: 22
+            to_port: 22
+            cidr_ip: 0.0.0.0/0
+      register: sg_result
+    - name: Launch the EC2 instance
+      amazon.aws.ec2_instance:
+        name: "Ansible-Target-Instance"
+        key_name: "{{ key_name }}"
+        instance_type: "{{ instance_type }}"
+        image_id: "{{ ami_id }}"
+        region: "{{ region }}"
+        security_group: "{{ sg_result.group_id }}"
+        network:
+          assign_public_ip: true
+        state: running
+      register: ec2_info
+    - name: Display the Public IP of the new instance
+      ansible.builtin.debug:
+        msg: "The public IP is {{ ec2_info.instances[0].public_ip_address }}"
