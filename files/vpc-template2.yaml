@@ -1,0 +1,47 @@
+---
+AWSTemplateFormatVersion: '2010-09-09'
+Description: VPC with EC2 and S3 Bucket.
+Parameters:
+  EnvironmentName:
+    Type: String
+  VpcCIDR:
+    Type: String
+  InstanceType:
+    Type: String
+    Default: c7i-flex.large"
+Resources:
+  # 1. The VPC
+  MyVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCIDR
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-VPC"
+  # 2. A Public Subnet (needed for the EC2 instance)
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MyVPC
+      CidrBlock: !Select [ 0, !Cidr [ !Ref VpcCIDR, 1, 8 ] ]
+      MapPublicIpOnLaunch: true
+  # 3. An S3 Bucket
+  MyStorageBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${EnvironmentName}-app-data-12345" # Names must be globally unique
+  # 4. An EC2 Instance
+  MyAppServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: ami-0a1b6a02658659c2a
+      SubnetId: !Ref PublicSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub "${EnvironmentName}-Web-Server"
+Outputs:
+  BucketName:
+    Value: !Ref MyStorageBucket
+  InstancePublicIp:
+    Value: !GetAtt MyAppServer.PublicIp

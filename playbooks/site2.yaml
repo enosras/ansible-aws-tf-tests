@@ -1,0 +1,61 @@
+
+- name: Infrastructure Lifecycle
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Deploy AWS Instance via Terraform
+      cloud.terraform.terraform:
+        project_path: "/Users/enos/ansible_prac/playbooks/terraform_dir"
+        state: present
+        force_init: true
+      register: tf_output
+    - name: Add EC2 instance to inventory
+      add_host:
+        name: "{{ tf_output.outputs.instance_public_ip.value }}"
+        groups: test3_instances
+        ansible_user: ec2-user
+        ansible_ssh_private_key_file: "/Users/enos/.ssh/ansible1.pem"
+        ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+        # ansible_ssh_transfer_method: scp
+        # ansible_scp_extra_args: "-O"
+        # ansible_ssh_pipelining: no
+- name: Server Configuration
+  hosts: test3_instances
+  gather_facts: no
+  tasks:
+    - name: Wait for Port 22 to open (Network level only)
+      local_action:
+        module: wait_for
+        host: "{{ inventory_hostname }}"
+        port: 22
+        delay: 5
+        timeout: 120
+    - name: Connectivity check (Bypassing SFTP)
+      raw: echo "I am connected"
+      register: raw_out
+    - name: Install Apache (Bypassing SFTP)
+      become: yes
+      raw: dnf install -y httpd && systemctl start httpd
+# - name: Server Configuration
+#   hosts: test2_instances
+#   gather_facts: false
+#   vars:
+#     ansible_user: ec2-user
+#     ansible_ssh_private_key_file: "/Users/enos/.ssh/ansible1.pem"
+#     ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+#     ansible_ssh_transfer_method: scp
+#     ansible_scp_extra_args: "-O"
+#     ansible_ssh_pipelining: no
+#
+#   tasks:
+#     - name: Wait for SSH to become available
+#       wait_for_connection:
+#         delay: 5
+#         timeout: 120
+#     - name: Ping the host to confirm Ansible is 'in'
+#       ping:
+#     - name: Install and Start Apache
+#       become: true
+#       ansible.builtin.package:
+#         name: httpd
+#         state: present

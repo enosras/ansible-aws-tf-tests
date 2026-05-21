@@ -1,0 +1,12 @@
+
+---
+- name: Delete S3 Bucket
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Terminate S3 bucket and all its contents
+      amazon.aws.s3_bucket:
+        name: production-app-data-12345
+        state: absent
+        force: true
+        region: us-east-2

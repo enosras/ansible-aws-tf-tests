@@ -1,0 +1,10 @@
+---
+- name: Delete Security Group
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Destroy Security Group Resource
+      cloud.terraform.terraform:
+        project_path: "/Users/enos/ansible_prac/playbooks/terraform_dir"
+        state: absent
+        targets: ["aws_security_group.ansible_sg"]

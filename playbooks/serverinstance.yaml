@@ -1,0 +1,83 @@
+---
+- name: Managed EC2 Lifecycle and Nginx Setup
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    region: us-east-2
+    ami_id: "ami-0a1b6a02658659c2a"
+    key_name: "ansible1"
+    key_path: "~/.ssh/ansible1.pem"
+    inst_type: "c7i-flex.large"
+    # ansible_python_interpreter: /usr/bin/python3 
+  tasks:
+    - name: Create security group with SSH and HTTP access
+      amazon.aws.ec2_security_group:
+        # creating security group
+        name: "ansible-web-sg"
+        description: "Allow SSH and HTTP"
+        region: "{{ region }}"
+        rules:
+          - proto: tcp
+            from_port: 22
+            to_port: 22
+            cidr_ip: 0.0.0.0/0  # For better security, replace with your specific IP
+          - proto: tcp
+            from_port: 80
+            to_port: 80
+            cidr_ip: 0.0.0.0/0
+      register: sg_result
+    # launch instance
+    - name: Launch the EC2 instance
+      amazon.aws.ec2_instance:
+        name: "Ansible-Target-Instance2"
+        key_name: "{{ key_name }}"
+        instance_type: "{{ inst_type }}"
+        image_id: "{{ ami_id }}"
+        region: "{{ region }}"
+        security_group: "{{ sg_result.group_id }}"
+        wait: true
+        network:
+          assign_public_ip: true
+      register: ec2  # MUST BE PRESENT HERE
+    # inventory
+    - name: Add new instance to dynamic inventory
+      ansible.builtin.add_host:
+        # Use .instances[0] because ec2_instance returns a list
+        hostname: "{{ ec2.instances[0].public_ip_address }}"
+        groups: launched_instances
+        ansible_user: ec2-user
+        ansible_ssh_private_key_file: "{{ key_path }}"
+        ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
+        ansible_python_interpreter: /usr/bin/python3 
+      when: ec2.instances is defined # Safety check
+- name: Configure Nginx on Remote Instance
+  hosts: launched_instances
+  become: yes
+  gather_facts: yes
+  tasks:
+    - name: Wait for SSH to be ready
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+    - name: Install Nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+    - name: Copy custom index.html to Nginx web root
+      ansible.builtin.copy:
+        src: "~/ansible_prac/index.html"             # Path on your Mac
+        dest: "/usr/share/nginx/html/index.html" # Standard Nginx path
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart Nginx  # Tell Nginx to refresh if the file changed
+  handlers:
+    - name: Restart Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

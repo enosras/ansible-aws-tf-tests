@@ -1,0 +1,16 @@
+---
+- name: Terminate EC2 Instance
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Terminate instance by name tag
+      amazon.aws.ec2_instance:
+        region: us-east-2
+        instance_ids:
+          - i-0ca3d849d30b8f5d9
+          - i-01604d36d44d8c824
+          - i-03a9c0b93480a0933
+          - i-0c2c4857d0c1a3829
+          - i-03c9f903f330eea04
+        state: absent
+        wait: yes

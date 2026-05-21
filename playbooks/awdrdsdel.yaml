@@ -1,0 +1,13 @@
+
+---
+- name: Delete RDS Instance
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Terminate RDS instance
+      amazon.aws.rds_instance:
+        id: my-database-instance-id
+        state: absent
+        skip_final_snapshot: true  # Set to false if you want a backup first
+        region: us-east-2
+        wait: true  # Playbook will stay active until the DB is fully gone

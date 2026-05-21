@@ -1,0 +1,11 @@
+
+---
+- name: Gateway Delete
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Detach and delete Internet Gateway by VPC ID
+      amazon.aws.ec2_vpc_igw:
+        vpc_id: "vpc-09acce60daf2f1877"
+        region: "us-east-2"
+        state: absent

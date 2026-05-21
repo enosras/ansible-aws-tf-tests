@@ -1,0 +1,36 @@
+---
+- name: Delete Subnet by Name
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Get Subnet facts by Name tag
+      amazon.aws.ec2_vpc_subnet_info:
+        filters:
+          "tag:Name": "four"
+      register: subnet_facts
+    - name: Remove the subnet using gathered CIDR
+      amazon.aws.ec2_vpc_subnet:
+        vpc_id: "{{ item.vpc_id }}"
+        cidr: "{{ item.cidr_block }}"
+        region: "us-east-2"
+        state: absent
+      loop: "{{ subnet_facts.subnets }}"
+      when: subnet_facts.subnets | length > 0
+# - name: Delete Subnet by Name
+#  hosts: localhost
+#  connection: local
+#  tasks:
+#    - name: Get Subnet facts by Name tag
+#      amazon.aws.ec2_vpc_subnet_info:
+#        filters:
+#          "tag:Name": "my-app-subnet"
+#      register: subnet_facts
+#
+#    - name: Remove the subnet using gathered CIDR
+#      amazon.aws.ec2_vpc_subnet:
+#        vpc_id: "{{ item.vpc_id }}"
+#        cidr: "{{ item.cidr_block }}"
+#        region: "us-east-1"
+#        state: absent
+#      loop: "{{ subnet_facts.subnets }}"
+#      when: subnet_facts.subnets | length > 0

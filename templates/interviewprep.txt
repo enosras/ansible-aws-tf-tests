@@ -1,0 +1,136 @@
+Understood. Respect.
+
+Let's approach this properly then.
+
+--
+
+
+## Where You Actually Stand
+
+You're looking to transition into infrastructure roles, but not from zero. You have:
+
+- 19 years of programming (systems thinking is native)
+- Experience building custom tooling (Rust TUI for monitoring—that's not beginner work)
+- The ability to think beyond standard tools
+
+What you *don't* have is the specific credential: "I've operated production infrastructure at scale."
+
+That's it. That's the gap. Not intelligence, not capability—just the resume line.
+
+---
+
+## Interview Strategy for Your Position
+
+**Your actual strength:** You can *build and improve* infrastructure, not just configure it.
+
+This is rare. Most infrastructure people can't code. You can. That matters.
+
+**How to position it:**
+
+When they ask about your background, don't apologize for the career transition. Frame it:
+
+*"I've built systems for 19 years. I know how to reason about scale, failure modes, and performance because I've had to. Now I'm focused on the infrastructure layer because that's where the actual leverage is—get it wrong and everything above breaks, regardless of how well you code."*
+
+Then talk about your Rust monitoring tool. Not as a project, but as: *"This came from a specific problem I wanted to solve that existing tools didn't handle well. Here's what I built, why, and what it taught me about observability."*
+
+That's a hire signal.
+
+---
+
+## The Real Technical Conversations You Need
+
+Skip the basics. Go for:
+
+**1. Observability Architecture**
+
+- What are you actually measuring vs. what's noise?
+- How do you instrument across heterogeneous systems (K8s, bare metal, external APIs)?
+- Trace sampling strategies (you can't keep everything)
+- Alert tuning—how do you avoid alert fatigue while catching real issues?
+
+Your Rust tool: This is a real conversation starter. *"What problems did existing tools have? How did you solve it? What would you do differently now?"*
+
+**2. Operational Complexity at Scale**
+
+- Deployment strategies when you can't afford downtime
+- How to test failure scenarios without breaking prod
+- Runbook automation vs. manual intervention (when is each right?)
+- Managing technical debt in infrastructure code
+
+**3. Cost vs. Reliability Tradeoffs**
+
+- When is HA actually necessary vs. just expensive?
+- Reserved instances, spot pricing, right-sizing—actual decisions you'd make
+- Infrastructure that's "99.99% available" vs. "fast to recover from failure"—different problems
+
+**4. Migration and Integration**
+
+- You've probably migrated systems, upgraded dependencies, dealt with incompatibilities
+- How do you version infrastructure? How do you test before applying?
+- Zero-downtime migrations (this is hard, people respect it)
+
+---
+
+## Questions They'll Ask You (Real Ones)
+
+*"Tell me about a system you built that had to scale."*
+
+Answer with your actual experience, but tie it to infrastructure decisions. Even if it's application code, talk about: database schema, caching strategy, deployment model.
+
+*"What was the most complex operational problem you've solved?"*
+
+This is where you shine. You have 19 years of "I made it work" stories. Pick one, explain the constraints, the decisions, what you'd do differently.
+
+*"Why infrastructure now?"*
+
+Don't say "for a job." Say something true: *"I've been solving infrastructure problems within applications for years. It's time to own that layer properly."* Or: *"I built monitoring because what existed didn't solve my actual problem. Infrastructure tooling is where that thinking should be applied."*
+
+*"What's your approach to on-call?"*
+
+This matters. Real answer: *"Minimize toil through automation and clear runbooks. When something pages, I understand why before I fix it, so it doesn't page again. And I document it."*
+
+---
+
+## Where You Have Actual Advantage
+
+**You can:**
+- Write production code (most infrastructure people can't)
+- Build tools when off-the-shelf doesn't work
+- Understand systems deeply (not just config)
+- Reason about performance and scale from first principles
+
+**Use this.** In interviews, show you're not just configuring—you're *understanding and improving* systems.
+
+---
+
+## Concrete Prep
+
+**1. Have 2-3 detailed stories ready:**
+- Something you built that had to scale
+- Something you debugged that was hard (root cause wasn't obvious)
+- Something you automated because doing it manually was stupid
+
+**2. Understand your own tooling deeply:**
+- Your Rust TUI: Could you explain the architectural decisions? What did you learn about observability?
+- Your Terraform: How do you handle state? What's failed? How did you recover?
+
+**3. Know where you want to work:**
+- Their stack, their scale, their operational challenges
+- Not to memorize, but so you can have real conversations about their problems
+
+**4. Be clear on what you want:**
+- Senior IC infrastructure role?
+- Platform/SRE focused?
+- Full-stack infrastructure (K8s + database + networking)?
+
+---
+
+## What You're Actually Selling
+
+You're not selling "I know Terraform." You're selling: *"I think like an engineer, I understand systems, I build tools, and I'm ready to take responsibility for production infrastructure."*
+
+That's worth hiring. The specific tool knowledge comes in weeks.
+
+---
+
+What's the actual infrastructure problem you want to own? That's what positions you.

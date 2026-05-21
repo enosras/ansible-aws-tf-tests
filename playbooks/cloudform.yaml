@@ -1,0 +1,35 @@
+---
+- name: Deploy AWS Infrastructure via CloudFormation
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    stack_name: "my-web-app-stack"
+    region: "us-east-2"
+  tasks:
+    - name: Create or update a CloudFormation stack
+      amazon.aws.cloudformation:
+        stack_name: "{{ stack_name }}"
+        state: present
+        region: "{{ region }}"
+        disable_rollback: false
+        template: "/Users/enos/ansible_prac/files/vpc-template.yaml"  # Path to your local CloudFormation file
+        template_parameters:
+          EnvironmentName: "Production"
+          VpcCIDR: "10.0.0.0/16"
+        tags:
+          Project: "CloudApp"
+          ManagedBy: "Ansible"
+      register: stack_output
+    - name: Show stack outputs
+      ansible.builtin.debug:
+        msg: "Stack Output: {{ stack_output.stack_outputs }}"
+    - name: Get CloudFormation info
+      amazon.aws.cloudformation_info:
+        stack_name: "my-web-app-stack"
+        region: "us-east-2"
+      register: info
+    - name: Fail if stack is in ROLLBACK state
+      ansible.builtin.assert:
+        that: "'ROLLBACK' not in info.cloudformation['my-web-app-stack'].stack_description.stack_status"
+        fail_msg: "Stack is unstable!"

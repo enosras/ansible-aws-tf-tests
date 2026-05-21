@@ -1,0 +1,21 @@
+---
+- name: Deploy Full Infrastructure
+  hosts: localhost
+  connection: local
+  vars:
+    aws_region: "us-east-2"
+  tasks:
+    - name: Create or update the full stack
+      amazon.aws.cloudformation:
+        stack_name: "prod1stack1"
+        state: present
+        region: "{{ aws_region }}"
+        template: "/Users/enos/ansible_prac/files/vpc-template2.yaml"
+        template_parameters:
+          EnvironmentName: "production"
+          VpcCIDR: "10.0.0.0/16"
+          InstanceType: "c7i-flex.large"
+      register: stack_result
+    - name: Print the new Instance IP
+      ansible.builtin.debug:
+        msg: "Your new server is at: {{ stack_result.stack_outputs.InstancePublicIp }}"

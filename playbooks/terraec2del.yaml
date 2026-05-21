@@ -1,0 +1,10 @@
+---
+- name: Delete EC2 Instance
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Destroy EC2 Resource
+      cloud.terraform.terraform:
+        project_path: "/Users/enos/ansible_prac/playbooks/terraform_dir"
+        state: absent
+        targets: ["aws_instance.web_server"]

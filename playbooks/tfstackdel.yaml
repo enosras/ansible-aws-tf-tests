@@ -1,0 +1,9 @@
+---
+- name: Destroy Entire AWS Stack
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Run Terraform Destroy
+      cloud.terraform.terraform:
+        project_path: "/Users/enos/ansible_prac/playbooks/terraform_dir"
+        state: absent

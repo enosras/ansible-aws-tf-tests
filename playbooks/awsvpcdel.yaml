@@ -1,0 +1,19 @@
+---
+- name: Delete VPC
+  hosts: localhost
+  connection: local
+  tasks:
+    # - name: Remove VPC by name
+    #  amazon.aws.ec2_vpc_net:
+    #    region: us-east-2
+    #    name: "Production"
+    #    state: absent
+    - name: Ensure VPC is absent using VPC ID
+      amazon.aws.ec2_vpc_net:
+        vpc_id: "vpc-09acce60daf2f1877"
+        region: "us-east-2"
+        state: absent
+      register: vpc_deletion_result
+    - name: Show deletion status
+      ansible.builtin.debug:
+        var: vpc_deletion_result

@@ -1,0 +1,11 @@
+---
+- name: Delete Security Group
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Remove security group by name
+      amazon.aws.ec2_security_group:
+        region: us-east-2
+        group_id: "sg-0066a910a772c3c53"
+        # name: "launch-wizard-1"
+        state: absent

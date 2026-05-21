@@ -1,0 +1,39 @@
+---
+- name: Infrastructure Lifecycle
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Deploy AWS Instance via Terraform
+      cloud.terraform.terraform:
+        project_path: "/Users/enos/ansible_prac/playbooks/terraform_dir"
+        state: present
+        force_init: true
+      register: tf_output
+    - name: Add EC2 instance to inventory
+      add_host:
+        name: "{{ tf_output.outputs.instance_public_ip.value }}"
+        groups: test_instances
+        ansible_user: ec2-user
+        ansible_ssh_private_key_file: "/Users/enos/.ssh/ansible1.pem"
+        ansible_ssh_common_args: > 
+          -o StrictHostKeyChecking=no
+          -o UserKnownHostsFile=/dev/null
+          -o ConnectTimeout=10
+- name: Server Configuration
+  hosts: test_instances
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH to become available
+      wait_for_connection:
+        delay: 5
+        timeout: 60
+    - name: Install and Start Apache
+      become: yes
+      ansible.builtin.yum:
+        name: httpd
+        state: present
+    - name: Ensure Apache is running
+      become: yes
+      ansible.builtin.service:
+        name: httpd
+        state: started
