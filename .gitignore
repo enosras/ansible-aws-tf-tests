@@ -1,0 +1,4 @@
+# Local Terraform directories
+.terraform/
+**/.terraform/
+
